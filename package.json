@@ -1,0 +1,16 @@
+{
+  "name": "archivo-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Archivo web personal: copias permanentes de páginas en imagen, HTML y texto",
+  "type": "module",
+  "scripts": {
+    "start": "node servidor.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}
