@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archivo Web, de David OZC</title>
+<meta name="description" content="Proyecto de investigación sin ánimo de lucro para conservar copias de páginas web en imagen, HTML y texto. Diseñado por David OZC.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Archivo Web, de David OZC">
+<meta property="og:description" content="Pega una dirección y conserva la página. Proyecto de investigación sin ánimo de lucro.">
+<meta property="og:url" content="https://dortcal.github.io/webtest/">
+<meta property="og:image" content="https://dortcal.github.io/webtest/public/compartir.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--cian:#12307a;--hondo:#0a1d4f;--papel:#f2f6ff;--tenue:#b7c8f2;--sello:#ffd23f;--tinta:#0a1d4f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cian);color:var(--papel);font:18px/1.6 'Atkinson Hyperlegible',system-ui,sans-serif;
+  background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);background-size:32px 32px}
+.ancho{width:min(1080px,100% - 32px);margin-inline:auto}
+h1,h2,h3,.marca{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.05;margin:0}
+a{color:var(--papel);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--sello);outline-offset:3px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:22px 0;border-bottom:1px solid rgba(255,255,255,.25)}
+.marca{font-size:1.4rem;font-weight:800}
+header span:last-child{color:var(--tenue);font-size:.95rem}
+
+.entrada{padding:56px 0 40px}
+h1{font-size:clamp(2.4rem,6.6vw,5rem);font-weight:800;letter-spacing:-.02em;max-width:17ch}
+.barra{display:flex;gap:10px;margin-top:32px;background:var(--papel);padding:10px;border-radius:18px;box-shadow:0 0 0 6px rgba(255,210,63,.35),0 24px 60px rgba(3,10,36,.45)}
+.barra input{flex:1;min-width:0;border:0;background:transparent;color:var(--tinta);font:700 clamp(1.1rem,2.6vw,1.7rem)/1.2 'Atkinson Hyperlegible',system-ui,sans-serif;padding:18px 14px}
+.barra input::placeholder{color:#5b6b99;font-weight:400}
+.barra:focus-within{box-shadow:0 0 0 6px var(--sello),0 24px 60px rgba(3,10,36,.45)}
+.barra input:focus{outline:0}
+.barra button{border:0;border-radius:11px;background:var(--sello);color:var(--tinta);font:800 1.25rem 'Bricolage Grotesque',system-ui,sans-serif;padding:0 34px;min-height:62px;cursor:pointer}
+.barra button:hover{background:#ffe07a}
+.ayuda{margin:22px 0 0;max-width:68ch}
+.nota{margin:8px 0 0;max-width:68ch;color:var(--tenue);font-size:.95rem}
+#error{min-height:1.6em;margin:14px 0 0;color:var(--sello);font-weight:700}
+
+.copias{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding:48px 0 72px}
+h2{font-size:clamp(1.8rem,4vw,2.7rem);font-weight:800;margin-bottom:18px}
+.copias dl{margin:0}
+.copias dt{font:600 1.35rem 'Bricolage Grotesque',system-ui,sans-serif;color:var(--sello);margin-top:20px}
+.copias dd{margin:4px 0 0;color:var(--tenue)}
+.ficha{position:relative;aspect-ratio:4/4.4;max-width:420px;width:100%;margin-inline:auto}
+.hoja{position:absolute;inset:0 8% 8% 0;background:var(--papel);color:var(--tinta);border-radius:6px;box-shadow:0 18px 40px rgba(3,10,36,.4)}
+.hoja:nth-child(1){transform:translate(8%,7%) rotate(5deg);background:#8fa6e0}
+.hoja:nth-child(2){transform:translate(4%,3.5%) rotate(2deg);background:#c3d1f6}
+.hoja:nth-child(3){padding:30px;overflow:hidden}
+.hoja i{display:block;height:11px;border-radius:6px;background:#c9d5f3;margin-bottom:14px}
+.hoja .foto{height:34%;border-radius:4px;background:linear-gradient(160deg,#12307a 45%,#4a6fd0);margin:6px 0 22px}
+.hoja .tit{height:24px;width:78%;background:var(--tinta)}
+.sello{position:absolute;right:0;bottom:2%;max-width:88%;border:4px double var(--tinta);border-radius:10px;background:var(--sello);color:var(--tinta);padding:14px 22px;transform:rotate(-7deg);text-align:center;font-family:'Bricolage Grotesque',system-ui,sans-serif}
+.sello b{display:block;font-size:1.5rem;font-weight:800;overflow-wrap:anywhere;line-height:1.15}
+.sello span{font-weight:600}
+.sello.golpe{animation:golpe .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes golpe{from{transform:rotate(-7deg) scale(1.35);opacity:.2}}
+
+.pasos{background:var(--hondo);padding:64px 0}
+.pasos ol{list-style:none;counter-reset:p;display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin:28px 0 0;padding:0}
+.pasos li{counter-increment:p;border-top:4px solid var(--sello);padding-top:16px}
+.pasos h3{font-size:1.4rem;font-weight:600;margin-bottom:8px}
+.pasos h3::before{content:counter(p) ". "}
+.pasos p{margin:0;color:var(--tenue)}
+
+.proyecto{background:var(--papel);color:var(--tinta);padding:64px 0}
+.proyecto p{max-width:68ch;margin:0 0 14px}
+.proyecto a{color:var(--tinta)}
+.condiciones{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;list-style:none;padding:0;margin:32px 0}
+.condiciones img{display:block;width:64px;height:64px;margin-bottom:10px}
+.condiciones strong{display:block}
+.licencia{display:flex;flex-wrap:wrap;gap:20px;align-items:center;border-top:2px solid var(--tinta);padding-top:24px}
+.licencia p{margin:0;flex:1 1 280px}
+
+@media (max-width:760px){
+  .barra{flex-direction:column}
+  .copias,.pasos ol{grid-template-columns:1fr}
+  .condiciones{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){.sello.golpe{animation:none}}
+</style>
+</head>
+<body>
+<header class="ancho">
+  <span class="marca">Archivo Web</span>
+  <span>Proyecto de investigación sin ánimo de lucro, diseñado por David OZC</span>
+</header>
+
+<main>
+  <section class="entrada ancho">
+    <h1><label for="url">Pega aquí la URL de la página que quieres conservar</label></h1>
+    <form class="barra" id="formulario" novalidate>
+      <input id="url" name="url" type="url" inputmode="url" autocomplete="off" placeholder="https://ejemplo.com/noticia" aria-describedby="ayuda error">
+      <button type="submit">Archivar página</button>
+    </form>
+    <p id="error" role="alert"></p>
+    <p class="ayuda" id="ayuda">Copia la dirección desde la barra de tu navegador, pégala en el recuadro blanco y pulsa «Archivar página». Se abrirá tu Archivo Web con la dirección ya escrita.</p>
+    <p class="nota">La captura se hace en el ordenador donde está instalada la aplicación, y debe estar encendida. Si no la tienes, <a id="alternativa" href="https://web.archive.org/save" target="_blank" rel="noopener noreferrer">guarda la página en Internet Archive</a>.</p>
+  </section>
+
+  <section class="copias ancho">
+    <div>
+      <h2>Cada página se guarda tres veces</h2>
+      <dl>
+        <dt>Imagen</dt><dd>La página completa, tal como se veía ese día.</dd>
+        <dt>HTML</dt><dd>Una copia con sus estilos e imágenes dentro, que se abre aunque el original desaparezca.</dd>
+        <dt>Texto</dt><dd>Todo lo escrito, para encontrarlo después con el buscador.</dd>
+      </dl>
+    </div>
+    <div class="ficha" aria-hidden="true">
+      <div class="hoja"></div><div class="hoja"></div>
+      <div class="hoja"><i class="tit"></i><i style="width:45%"></i><div class="foto"></div><i></i><i></i><i style="width:85%"></i><i></i><i style="width:60%"></i></div>
+      <div class="sello" id="sello"><b id="dominio">tu-pagina.com</b><span>copia del <span id="fecha"></span></span></div>
+    </div>
+  </section>
+
+  <section class="pasos">
+    <div class="ancho">
+      <h2>Cómo se usa</h2>
+      <ol>
+        <li><h3>Pega la URL</h3><p>Sirve cualquier página pública que empiece por http o https.</p></li>
+        <li><h3>Archívala</h3><p>En unos segundos quedan guardadas la imagen, la copia y el texto.</p></li>
+        <li><h3>Consúltala</h3><p>Búscala por título, dirección o contenido y descárgala cuando la necesites.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="proyecto">
+    <div class="ancho">
+      <h2>Un proyecto para investigar y aprender</h2>
+      <p>Archivo Web es una página diseñada por <strong>David OZC</strong>. Está destinada solamente para uso educativo y con fines de investigación, sin ánimo de lucro.</p>
+      <p>Sirve para estudiar cómo cambian y desaparecen los contenidos en internet. Las páginas archivadas pertenecen a sus autores.</p>
+      <ul class="condiciones">
+        <li><img src="public/cc-cc.svg" alt="Logotipo de Creative Commons" width="64" height="64"><strong>Creative Commons</strong>Licencia abierta con condiciones.</li>
+        <li><img src="public/cc-by.svg" alt="Icono BY" width="64" height="64"><strong>Reconocimiento</strong>Hay que citar a David OZC.</li>
+        <li><img src="public/cc-nc.svg" alt="Icono NC" width="64" height="64"><strong>No comercial</strong>No se puede usar para ganar dinero.</li>
+        <li><img src="public/cc-nd.svg" alt="Icono ND" width="64" height="64"><strong>Sin obra derivada</strong>No se pueden difundir versiones modificadas.</li>
+      </ul>
+      <div class="licencia">
+        <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es" rel="license"><img src="public/by-nc-nd.svg" alt="Licencia CC BY-NC-ND 4.0" width="150" height="53"></a>
+        <p>© David OZC 2026. Obra bajo licencia <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es" rel="license">Creative Commons BY-NC-ND 4.0</a>. <a href="https://github.com/dortcal/webtest">Ver el código en GitHub</a>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const APP = 'http://localhost:4545/';
+const campo = document.getElementById('url');
+const error = document.getElementById('error');
+const sello = document.getElementById('sello');
+const dominio = document.getElementById('dominio');
+const alternativa = document.getElementById('alternativa');
+document.getElementById('fecha').textContent = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+
+// Devuelve la dirección completa, o null si no parece una página web.
+function leer(texto) {
+  let t = texto.trim();
+  if (!t || /\s/.test(t)) return null;
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(t)) t = 'https://' + t;
+  try {
+    const u = new URL(t);
+    return /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u : null;
+  } catch { return null; }
+}
+
+let anterior = '';
+campo.addEventListener('input', () => {
+  const u = leer(campo.value);
+  const nombre = u ? u.hostname.replace(/^www\./, '') : 'tu-pagina.com';
+  error.textContent = '';
+  dominio.textContent = nombre;
+  alternativa.href = 'https://web.archive.org/save' + (u ? '/' + u.href : '');
+  if (nombre !== anterior && u) {
+    sello.classList.remove('golpe');
+    void sello.offsetWidth;
+    sello.classList.add('golpe');
+  }
+  anterior = nombre;
+});
+
+document.getElementById('formulario').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const u = leer(campo.value);
+  if (!u) {
+    error.textContent = 'Pega una dirección completa, por ejemplo https://ejemplo.com/noticia';
+    campo.focus();
+    return;
+  }
+  location.href = APP + '?url=' + encodeURIComponent(u.href);
+});
+</script>
+</body>
+</html>
