@@ -43,6 +43,20 @@ h1{font-size:clamp(2.4rem,6.6vw,5rem);font-weight:800;letter-spacing:-.02em;max-
 .nota{margin:8px 0 0;max-width:68ch;color:var(--tenue);font-size:.95rem}
 #error{min-height:1.6em;margin:14px 0 0;color:var(--sello);font-weight:700}
 
+#estado{margin-top:22px;font-weight:700;color:var(--sello)}
+#estado:empty{display:none}
+#estado a{color:var(--sello)}
+#resultado{margin-top:36px;background:var(--papel);color:var(--tinta);border-radius:18px;padding:clamp(18px,3vw,32px)}
+#resultado h2{overflow-wrap:anywhere;margin-bottom:6px}
+.origen{margin:0;overflow-wrap:anywhere;font-size:.95rem}
+.aviso{font-weight:700;margin:14px 0}
+.descargas{display:flex;flex-wrap:wrap;gap:10px}
+.descargas a,.descargas button{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:10px;border:2px solid var(--tinta);background:var(--tinta);color:var(--papel);font:600 1.05rem 'Bricolage Grotesque',system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.descargas button{background:var(--sello);color:var(--tinta)}
+.visor{margin-top:20px;max-height:70vh;overflow:auto;border:2px solid var(--tenue);border-radius:8px;background:#fff}
+.visor img{display:block;width:100%;height:auto}
+.barra button:disabled{opacity:.6;cursor:progress}
+
 .copias{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding:48px 0 72px}
 h2{font-size:clamp(1.8rem,4vw,2.7rem);font-weight:800;margin-bottom:18px}
 .copias dl{margin:0}
@@ -100,17 +114,28 @@ h2{font-size:clamp(1.8rem,4vw,2.7rem);font-weight:800;margin-bottom:18px}
       <button type="submit">Archivar página</button>
     </form>
     <p id="error" role="alert"></p>
-    <p class="ayuda" id="ayuda">Copia la dirección desde la barra de tu navegador, pégala en el recuadro blanco y pulsa «Archivar página». Se abrirá tu Archivo Web con la dirección ya escrita.</p>
-    <p class="nota">La captura se hace en el ordenador donde está instalada la aplicación, y debe estar encendida. Si no la tienes, <a id="alternativa" href="https://web.archive.org/save" target="_blank" rel="noopener noreferrer">guarda la página en Internet Archive</a>.</p>
+    <p class="ayuda" id="ayuda">Copia la dirección desde la barra de tu navegador, pégala en el recuadro blanco y pulsa «Archivar página». La copia aparecerá aquí mismo para que la guardes en tu ordenador o móvil.</p>
+    <p class="nota">La captura la realiza el servicio externo <a href="https://microlink.io" target="_blank" rel="noopener noreferrer">Microlink</a>, que recibe la dirección que pegues. Su plan gratuito permite muy pocas capturas al día, así que no pegues direcciones privadas.</p>
+
+    <div id="estado" role="status"></div>
+
+    <div id="resultado" hidden>
+      <h2 id="titulo" tabindex="-1"></h2>
+      <p class="origen" id="origen"></p>
+      <p class="aviso">Esta copia no se queda guardada en la web: descárgala antes de salir.</p>
+      <div class="descargas" id="descargas"></div>
+      <div class="visor"><img id="imagen" alt="Captura de la página"></div>
+    </div>
   </section>
 
   <section class="copias ancho">
     <div>
-      <h2>Cada página se guarda tres veces</h2>
+      <h2>Cada página, en cuatro formatos</h2>
       <dl>
-        <dt>Imagen</dt><dd>La página completa, tal como se veía ese día.</dd>
-        <dt>HTML</dt><dd>Una copia con sus estilos e imágenes dentro, que se abre aunque el original desaparezca.</dd>
-        <dt>Texto</dt><dd>Todo lo escrito, para encontrarlo después con el buscador.</dd>
+        <dt>Imagen</dt><dd>La página completa, tal como se veía ese día, en PNG.</dd>
+        <dt>PDF</dt><dd>La misma página como documento, cómodo para leer e imprimir.</dd>
+        <dt>HTML</dt><dd>El código de la página sin sus programas. Algunas imágenes y estilos se siguen cargando del sitio original.</dd>
+        <dt>Texto</dt><dd>Todo lo escrito, para buscar y citar.</dd>
       </dl>
     </div>
     <div class="ficha" aria-hidden="true">
@@ -125,8 +150,8 @@ h2{font-size:clamp(1.8rem,4vw,2.7rem);font-weight:800;margin-bottom:18px}
       <h2>Cómo se usa</h2>
       <ol>
         <li><h3>Pega la URL</h3><p>Sirve cualquier página pública que empiece por http o https.</p></li>
-        <li><h3>Archívala</h3><p>En unos segundos quedan guardadas la imagen, la copia y el texto.</p></li>
-        <li><h3>Consúltala</h3><p>Búscala por título, dirección o contenido y descárgala cuando la necesites.</p></li>
+        <li><h3>Archívala</h3><p>En menos de un minuto verás la copia en esta misma página.</p></li>
+        <li><h3>Guárdala</h3><p>Descarga la imagen, el PDF, el texto o el HTML en tu ordenador o móvil.</p></li>
       </ol>
     </div>
   </section>
@@ -151,13 +176,16 @@ h2{font-size:clamp(1.8rem,4vw,2.7rem);font-weight:800;margin-bottom:18px}
 </main>
 
 <script>
-const APP = 'http://localhost:4545/';
-const campo = document.getElementById('url');
-const error = document.getElementById('error');
-const sello = document.getElementById('sello');
-const dominio = document.getElementById('dominio');
-const alternativa = document.getElementById('alternativa');
-document.getElementById('fecha').textContent = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+const SERVICIO = 'https://api.microlink.io/';
+const $ = (id) => document.getElementById(id);
+const campo = $('url');
+const error = $('error');
+const sello = $('sello');
+const dominio = $('dominio');
+const estado = $('estado');
+const boton = document.querySelector('.barra button');
+let urlsLocales = [];
+$('fecha').textContent = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 
 // Devuelve la dirección completa, o null si no parece una página web.
 function leer(texto) {
@@ -176,7 +204,6 @@ campo.addEventListener('input', () => {
   const nombre = u ? u.hostname.replace(/^www\./, '') : 'tu-pagina.com';
   error.textContent = '';
   dominio.textContent = nombre;
-  alternativa.href = 'https://web.archive.org/save' + (u ? '/' + u.href : '');
   if (nombre !== anterior && u) {
     sello.classList.remove('golpe');
     void sello.offsetWidth;
@@ -185,15 +212,134 @@ campo.addEventListener('input', () => {
   anterior = nombre;
 });
 
-document.getElementById('formulario').addEventListener('submit', (e) => {
+async function pedirCaptura(url) {
+  const p = new URLSearchParams({
+    url, screenshot: 'true', fullPage: 'true', pdf: 'true',
+    'data.texto.selector': 'body', 'data.texto.attr': 'text',
+    'data.codigo.selector': 'html', 'data.codigo.attr': 'html',
+  });
+  const r = await fetch(SERVICIO + '?' + p);
+  if (r.status === 429) throw new Error('limite');
+  const j = await r.json().catch(() => null);
+  if (!r.ok || j?.status !== 'success' || !j.data?.screenshot) throw new Error('captura');
+  return j;
+}
+
+// Quita del HTML todo lo que podría ejecutarse al abrir el archivo descargado.
+function limpiarHTML(codigo, url, cuando) {
+  const doc = new DOMParser().parseFromString(codigo, 'text/html');
+  doc.querySelectorAll('script, noscript, iframe, frame, object, embed, base, meta[http-equiv]').forEach((e) => e.remove());
+  for (const el of doc.querySelectorAll('*')) {
+    for (const a of [...el.attributes]) {
+      if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) el.removeAttribute(a.name);
+    }
+  }
+  const politica = doc.createElement('meta');
+  politica.httpEquiv = 'Content-Security-Policy';
+  politica.content = "script-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'";
+  const base = doc.createElement('base');
+  base.href = url;
+  const juego = doc.createElement('meta');
+  juego.setAttribute('charset', 'utf-8');
+  doc.head.prepend(juego, politica, base);
+  const nota = '<!-- Copia de ' + url.replace(/--/g, '%2D%2D') + ' hecha el ' + cuando + ' -->';
+  return '<!DOCTYPE html>\n' + nota + '\n' + doc.documentElement.outerHTML;
+}
+
+async function bajar(recurso) {
+  if (!recurso?.url) return null;
+  try {
+    const r = await fetch(recurso.url);
+    return r.ok ? await r.blob() : null;
+  } catch { return null; }
+}
+
+function enlace(contenedor, texto, blob, nombre) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = nombre;
+  a.textContent = texto;
+  urlsLocales.push(a.href);
+  contenedor.appendChild(a);
+  return a.href;
+}
+
+async function mostrar(url, respuesta) {
+  const d = respuesta.data;
+  const ahora = new Date();
+  const cuando = ahora.toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' });
+  const direccion = d.url || url;
+  const nombre = 'copia-' + new URL(direccion).hostname.replace(/^www\./, '') + '-' + ahora.toISOString().slice(0, 16).replace(/[:T]/g, '-');
+
+  const [png, pdf] = await Promise.all([bajar(d.screenshot), bajar(d.pdf)]);
+  if (!png) throw new Error('captura');
+
+  urlsLocales.forEach((u) => URL.revokeObjectURL(u));
+  urlsLocales = [];
+  const caja = $('descargas');
+  caja.textContent = '';
+  $('imagen').src = enlace(caja, 'Descargar imagen', png, nombre + '.png');
+  if (pdf) enlace(caja, 'Descargar PDF', pdf, nombre + '.pdf');
+  if (d.texto) {
+    const cabecera = 'Copia de ' + direccion + '\nHecha el ' + cuando + '\n\n';
+    enlace(caja, 'Descargar texto', new Blob([cabecera + d.texto], { type: 'text/plain;charset=utf-8' }), nombre + '.txt');
+  }
+  if (d.codigo) {
+    enlace(caja, 'Descargar HTML', new Blob([limpiarHTML(d.codigo, direccion, cuando)], { type: 'text/html;charset=utf-8' }), nombre + '.html');
+  }
+
+  // En el móvil, el menú de compartir permite guardar en Fotos o Archivos.
+  const archivos = [new File([png], nombre + '.png', { type: 'image/png' })];
+  if (pdf) archivos.push(new File([pdf], nombre + '.pdf', { type: 'application/pdf' }));
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: archivos })) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'Guardar en el móvil';
+    b.onclick = () => navigator.share({ files: archivos }).catch(() => {});
+    caja.prepend(b);
+  }
+
+  $('titulo').textContent = d.title || direccion;
+  $('origen').textContent = direccion + ', copiada el ' + cuando + (respuesta.statusCode >= 400 ? ' (el sitio respondió con el error ' + respuesta.statusCode + ')' : '');
+  $('resultado').hidden = false;
+  $('titulo').focus({ preventScroll: true });
+  $('resultado').scrollIntoView({ block: 'start' });
+}
+
+function fallo(tipo, url) {
+  estado.textContent = tipo === 'limite'
+    ? 'Se ha agotado el cupo gratuito de capturas por hoy. Vuelve mañana o '
+    : 'No se pudo capturar esa página. Comprueba la dirección, inténtalo de nuevo o ';
+  const a = document.createElement('a');
+  a.href = 'https://web.archive.org/save/' + url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  a.textContent = 'guárdala en Internet Archive';
+  estado.append(a, '.');
+}
+
+$('formulario').addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (boton.disabled) return;
   const u = leer(campo.value);
   if (!u) {
     error.textContent = 'Pega una dirección completa, por ejemplo https://ejemplo.com/noticia';
     campo.focus();
     return;
   }
-  location.href = APP + '?url=' + encodeURIComponent(u.href);
+  boton.disabled = true;
+  boton.textContent = 'Archivando…';
+  $('resultado').hidden = true;
+  estado.textContent = 'Capturando la página. Puede tardar hasta un minuto.';
+  try {
+    await mostrar(u.href, await pedirCaptura(u.href));
+    estado.textContent = '';
+  } catch (err) {
+    fallo(err.message, u.href);
+  } finally {
+    boton.disabled = false;
+    boton.textContent = 'Archivar página';
+  }
 });
 </script>
 </body>
