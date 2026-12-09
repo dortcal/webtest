@@ -9,6 +9,8 @@ import * as almacen from './almacen.js';
 import * as vistas from './vistas.js';
 
 const PUERTO = Number(process.env.PORT || 4545);
+// Dirección con la que se publica la web, usada en la vista previa al compartir.
+const URL_PUBLICA = (process.env.URL_PUBLICA || `http://localhost:${PUERTO}`).replace(/\/+$/, '');
 const PUBLICO = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const TIPOS = {
   '.png': 'image/png',
@@ -125,10 +127,11 @@ async function atender(req, res) {
       urlPrevia: u.searchParams.get('url') || '',
       marcador,
       carpeta: almacen.RAIZ,
+      base: URL_PUBLICA,
     }));
   }
 
-  if (['/estilo.css', '/app.js', '/by-nc-nd.svg'].includes(ruta)) {
+  if (['/estilo.css', '/app.js', '/by-nc-nd.svg', '/compartir.png'].includes(ruta)) {
     return enviarArchivo(res, path.join(PUBLICO, ruta.slice(1)));
   }
 

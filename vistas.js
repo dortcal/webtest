@@ -6,13 +6,28 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
 
 const fecha = (iso) => new Date(iso).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
 
-function marco(titulo, cuerpo) {
+// Vista previa al compartir (WhatsApp y otras redes). La dirección de la imagen debe ser completa.
+const DESCRIPCION = 'Copias permanentes de páginas web en imagen, HTML y texto. Uso educativo y de investigación. Diseñada por David OZC.';
+
+const etiquetasCompartir = (base) => `
+<meta name="description" content="${esc(DESCRIPCION)}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Archivo Web">
+<meta property="og:description" content="${esc(DESCRIPCION)}">
+<meta property="og:url" content="${esc(base)}/">
+<meta property="og:image" content="${esc(base)}/compartir.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">`;
+
+function marco(titulo, cuerpo, cabecera = '') {
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(titulo)}</title>
+<title>${esc(titulo)}</title>${cabecera}
 <link rel="stylesheet" href="/estilo.css">
 </head>
 <body>
@@ -23,7 +38,7 @@ function marco(titulo, cuerpo) {
 </html>`;
 }
 
-export function inicio({ copias, consulta, urlPrevia, marcador, carpeta }) {
+export function inicio({ copias, consulta, urlPrevia, marcador, carpeta, base }) {
   const lista = copias.map((c) => `
     <li>
       <a href="/c/${c.id}" class="mini"><img src="/c/${c.id}/miniatura.jpg" alt="" loading="lazy"></a>
@@ -64,7 +79,7 @@ export function inicio({ copias, consulta, urlPrevia, marcador, carpeta }) {
         <p><a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es" target="_blank" rel="license noopener noreferrer"><img src="/by-nc-nd.svg" width="120" height="42" alt="Licencia Creative Commons BY-NC-ND"></a></p>
         <p>© David OZC 2026 · Licencia <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es" target="_blank" rel="license noopener noreferrer">CC BY-NC-ND 4.0</a> (Reconocimiento - NoComercial - SinObraDerivada). La licencia se aplica a esta aplicación, no a las páginas archivadas, que pertenecen a sus autores.</p>
       </div>
-    </footer>`);
+    </footer>`, etiquetasCompartir(base));
 }
 
 export function progreso(trabajo) {

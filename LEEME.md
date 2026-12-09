@@ -30,6 +30,12 @@ Necesitas Node 20 o posterior y Google Chrome.
 En `~/ArchivoWeb`, una carpeta por copia. Para hacer copia de seguridad basta con copiar esa carpeta.
 Para usar otro sitio: `ARCHIVO_DIR=/ruta npm start`.
 
+## Vista previa al compartir
+
+La portada incluye título, descripción e imagen (`public/compartir.png`) para WhatsApp y otras redes.
+WhatsApp solo puede leerlos si la web está publicada en internet; `localhost` no es accesible desde fuera.
+Al publicarla, arranca con `URL_PUBLICA=https://tu-dominio`.
+
 ## Límites
 
 - Las páginas con inicio de sesión o muro de pago se capturan como las ve un visitante anónimo.
